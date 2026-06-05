@@ -1,0 +1,53 @@
+﻿@model List<JordanInsider.Controllers.CurrencyExchangeSuggestion>
+@{
+    ViewData["Title"] = "Currency Exchange";
+}
+
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">Nearby Currency Exchange</h1>
+            <p class="text-muted mb-0">Ranked by distance, current rate, reliability, working hours, and rating.</p>
+        </div>
+        <form method="get" class="d-flex gap-2">
+            <input name="lat" class="form-control" placeholder="Latitude" value="@ViewBag.UserLat" />
+            <input name="lng" class="form-control" placeholder="Longitude" value="@ViewBag.UserLng" />
+            <button class="btn btn-warning">Search</button>
+        </form>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">No exchange offices yet. Run the SQL seed script first.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-xl-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h5 class="fw-bold">@item.Office.Name</h5>
+                                <span class="badge @(item.Office.IsOpenNow ? "bg-success" : "bg-secondary")">
+                                    @(item.Office.IsOpenNow ? "Open" : "Closed")
+                                </span>
+                            </div>
+                            <div class="text-muted small mb-2">@item.Office.Area | @item.DistanceKm km away</div>
+                            <div class="mb-2"><b>Rate:</b> 1 @item.Office.BaseCurrency = @item.Office.ExchangeRate @item.Office.TargetCurrency</div>
+                            <div class="mb-2"><b>Rating:</b> @item.Office.Rating.ToString("0.0") / 5</div>
+                            <div class="mb-2"><b>Reliability:</b> @item.Office.ReliabilityScore.ToString("0")%</div>
+                            <div class="mb-2"><b>Hours:</b> @item.Office.WorkingHours</div>
+                            <div class="text-muted small">Rate source: @item.Office.RateSource | Updated @item.Office.RateUpdatedAt.ToString("yyyy-MM-dd HH:mm")</div>
+                            @if (!string.IsNullOrWhiteSpace(item.Office.MapUrl))
+                            {
+                                <a href="@item.Office.MapUrl" target="_blank" class="btn btn-outline-dark mt-3">Open Map</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

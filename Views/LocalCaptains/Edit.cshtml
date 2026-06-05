@@ -1,0 +1,69 @@
+﻿@model JordanInsider.Models.Driver
+@{
+    ViewData["Title"] = "Edit Captain";
+}
+
+<div class="container py-5">
+    <h2 class="fw-bold mb-4">Edit Captain</h2>
+
+    <form asp-action="Edit" method="post" class="card p-4 shadow-sm">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="DriverId" />
+        <input type="hidden" asp-for="CreatedAt" />
+
+        <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input asp-for="FullName" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Location</label>
+            <input asp-for="Location" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Languages</label>
+            <input asp-for="Languages" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Bio</label>
+            <textarea asp-for="Bio" class="form-control" rows="4"></textarea>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Rating</label>
+                <input asp-for="Rating" class="form-control" type="number" step="0.1" min="0" max="5" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Starting Trip Price (JOD)</label>
+                <input asp-for="StartingTripPrice" class="form-control" type="number" step="0.01" min="0" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Car Type</label>
+                <input asp-for="CarType" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Image URL</label>
+                <input asp-for="ImageUrl" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-check mt-3">
+            <input asp-for="IsVerified" class="form-check-input" type="checkbox" />
+            <label class="form-check-label">Verified</label>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-warning rounded-pill px-4">
+                <i class="fa-solid fa-pen-to-square me-2"></i> Update
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,87 @@
+﻿@model JordanInsider.Models.GroupTravelOpportunity
+@{
+    ViewData["Title"] = "Add Group Travel";
+}
+
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold mb-0">Add Group Travel</h1>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+    </div>
+
+    <form asp-action="Create" method="post" class="card border-0 shadow-sm">
+        @Html.AntiForgeryToken()
+        <div class="card-body p-4">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Title</label>
+                    <input asp-for="Title" class="form-control" placeholder="Petra Culture Walk" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Destination</label>
+                    <input asp-for="DestinationName" class="form-control" placeholder="Petra" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Interests</label>
+                    <input asp-for="Interests" class="form-control" placeholder="History, food, hiking" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Languages</label>
+                    <input asp-for="Languages" class="form-control" placeholder="English, Arabic, French" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Trip Image URL</label>
+                    <input asp-for="ImageUrl" class="form-control" placeholder="https://example.com/group-trip.jpg" />
+                    <small class="text-muted">Use a destination or group activity image so tourists understand the trip quickly.</small>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Trip Date</label>
+                    <input asp-for="TripDate" class="form-control" type="datetime-local" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Available Seats</label>
+                    <input asp-for="AvailableSeats" class="form-control" type="number" min="1" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Price Per Person (JOD)</label>
+                    <input asp-for="PricePerPerson" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Organizer Name</label>
+                    <input asp-for="OrganizerName" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Organizer Contact</label>
+                    <input asp-for="ContactInfo" class="form-control" placeholder="Phone / WhatsApp / Email" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Source Platform</label>
+                    <input asp-for="SourcePlatform" class="form-control" placeholder="Facebook / Instagram / Partner" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Source Name</label>
+                    <input asp-for="SourceName" class="form-control" placeholder="Jordan Travelers Group" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Source URL</label>
+                    <input asp-for="SourceUrl" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Privacy Note</label>
+                    <input asp-for="PrivacyNote" class="form-control" />
+                </div>
+            </div>
+
+            <input type="hidden" asp-for="RequiresConsentToShareContact" value="true" />
+            <input type="hidden" asp-for="Status" value="Open" />
+
+            <button class="btn btn-warning mt-4 px-4">Save Group Travel</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

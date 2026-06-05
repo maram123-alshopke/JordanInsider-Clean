@@ -1,0 +1,291 @@
+﻿@model List<JordanInsider.Models.Event>
+
+@{
+    ViewData["Title"] = "Events";
+}
+
+<!-- ================= HERO ================= -->
+<section class="events-hero">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+        <span class="badge bg-warning text-dark px-3 py-2 mb-3">
+            🎉 What’s Happening in Jordan
+        </span>
+
+        <h1 class="display-4 fw-bold text-white">
+            Discover Local Events
+        </h1>
+
+        <p class="lead text-light mt-3">
+            From music festivals in ancient ruins to modern city experiences.
+        </p>
+        
+            @* @{
+                var email = (Context.Session.GetString("UserEmail") ?? "").ToLower();
+            } *@
+
+           
+                <a asp-action="Create" class="btn btn-warning rounded-pill px-4">
+                    <i class="bi bi-plus-lg me-1"></i> Add New Event
+                </a>
+            
+
+
+            </div>
+</section>
+
+<!-- ================= FILTER BAR ================= -->
+<div class="container mt-n5 mb-5">
+    <div class="card shadow-lg p-4 rounded-4 border-0">
+
+        <div class="row g-3 align-items-center">
+
+            <div class="col-md-6">
+                <input type="text"
+                       id="searchInput"
+                       class="form-control form-control-lg rounded-pill"
+                       placeholder="Search by name or location..." />
+            </div>
+
+            <div class="col-md-6 text-md-end">
+                <div class="btn-group">
+                    <button class="btn btn-warning rounded-pill px-4 filter-btn active" data-filter="All">All</button>
+                    <button class="btn btn-outline-secondary rounded-pill px-4 filter-btn" data-filter="Music">Music</button>
+                    <button class="btn btn-outline-secondary rounded-pill px-4 filter-btn" data-filter="Culture">Culture</button>
+                    <button class="btn btn-outline-secondary rounded-pill px-4 filter-btn" data-filter="Food">Food</button>
+                    <button class="btn btn-outline-secondary rounded-pill px-4 filter-btn" data-filter="Festival">Festival</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ================= EVENTS GRID ================= -->
+<div class="container pb-5">
+    <div class="row g-4" id="eventsContainer">
+
+        @foreach (var e in Model)
+        {
+            <div class="col-md-6 col-lg-4 event-card"
+                 data-category="@e.Category"
+                 data-title="@e.Title.ToLower()"
+                 data-location="@e.Location.ToLower()">
+
+                <div class="card event-box h-100 shadow-sm border-0">
+
+                    <div class="event-img-wrapper">
+                        <img src="@(string.IsNullOrEmpty(e.ImageUrl) ? "/img/default-event.jpg" : e.ImageUrl)"
+                             class="card-img-top"
+                             alt="@e.Title" />
+
+                        <span class="event-badge">
+                            @e.Category
+                        </span>
+                    </div>
+
+                    <div class="card-body d-flex flex-column">
+
+                        <h5 class="fw-bold">@e.Title</h5>
+
+                        <div class="text-muted small mb-2">
+                            📍 @e.Location
+                        </div>
+
+                        <div class="text-muted small mb-3">
+                            📅 @e.StartDateTime.ToString("MMM dd, yyyy")
+                        </div>
+
+                        <p class="text-muted small flex-grow-1">
+                            @e.Description
+                        </p>
+
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="fw-bold text-warning">
+                                🎟 @e.Price
+                            </span>
+
+                            <a asp-action="Details"
+                               asp-route-id="@e.EventId"
+                               class="btn btn-outline-dark btn-sm rounded-pill px-3">
+                                More Info →
+                            </a>
+                        </div>
+
+                        <!-- 💬 COMMENTS SECTION -->
+                        <div class="mt-3 pt-3 border-top">
+
+                            <h6 class="fw-bold mb-2">💬 Comments</h6>
+
+                            <!-- 📝 Add Comment -->
+                            <input type="text" id="name-@e.EventId"
+                                   class="form-control form-control-sm mb-2"
+                                   placeholder="Your name" />
+
+                            <textarea id="text-@e.EventId"
+                                  class="form-control form-control-sm mb-2"
+                                  placeholder="Write comment..."></textarea>
+
+                            <button class="btn btn-warning btn-sm mb-3"
+                                    onclick="addComment(@e.EventId)">
+                                Add Comment
+                            </button>
+
+                            <!-- 📜 Existing Comments -->
+                            <div id="commentsList-@e.EventId">
+                                @if (ViewBag.Comments != null)
+                                {
+                                    foreach (var c in ViewBag.Comments)
+                                    {
+                                        if (c.EventId == e.EventId)
+                                        {
+                                            <div class="border rounded p-2 mb-2 small">
+                                                <strong>@c.UserName</strong>
+                                                <div>@c.Text</div>
+                                            </div>
+                                        }
+                                    }
+                                }
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div id="noResults" class="text-center py-5 d-none">
+        <h4>No events found</h4>
+        <p class="text-muted">Try adjusting your search or filters.</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById("searchInput");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        const cards = document.querySelectorAll(".event-card");
+        const noResults = document.getElementById("noResults");
+
+        let activeCategory = "All";
+
+        function filterEvents() {
+            const search = searchInput.value.toLowerCase();
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const category = card.dataset.category;
+                const title = card.dataset.title;
+                const location = card.dataset.location;
+
+                const matchesCategory = activeCategory === "All" || category === activeCategory;
+                const matchesSearch = title.includes(search) || location.includes(search);
+
+                if (matchesCategory && matchesSearch) {
+                    card.style.display = "block";
+                    visibleCount++;
+                } else {
+                    card.style.display = "none";
+                }
+            });
+
+            noResults.classList.toggle("d-none", visibleCount !== 0);
+        }
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                filterButtons.forEach(b => {
+                    b.classList.remove("btn-warning", "active");
+                    b.classList.add("btn-outline-secondary");
+                });
+
+                btn.classList.add("btn-warning", "active");
+                btn.classList.remove("btn-outline-secondary");
+
+                activeCategory = btn.dataset.filter;
+                filterEvents();
+            });
+        });
+
+        searchInput.addEventListener("input", filterEvents);
+    </script>
+}
+<section class="newsletter-wrap mt-5">
+    <div class="container">
+        <div class="newsletter-card">
+            <h2>Never miss a beat in Jordan</h2>
+            <p>Subscribe to our weekly events newsletter and get curated local happenings delivered to your inbox.</p>
+
+                       <form id="newsletterForm" class="newsletter-form">
+                <input type="email" id="emailInput"
+                       placeholder="Enter your email address"
+                       required />
+
+                <button type="submit">Keep Me Updated</button>
+            </form>
+
+            <p id="successMsg" style="display:none; color:green;">
+                ✅ Subscribed successfully!
+            </p>
+
+            <p id="errorMsg" style="display:none; color:red;">
+                ❌ Something went wrong
+            </p>
+
+        </div>
+    </div>
+</section>
+<script>
+    document.getElementById("newsletterForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+
+        const email = document.getElementById("emailInput").value;
+
+        try {
+            const response = await fetch('/Events/SubscribeNewsletter', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: `email=${encodeURIComponent(email)}`
+            });
+
+            if (response.ok) {
+                document.getElementById("successMsg").style.display = "block";
+                document.getElementById("errorMsg").style.display = "none";
+                document.getElementById("emailInput").value = "";
+            } else {
+                throw new Error();
+            }
+
+        } catch {
+            document.getElementById("errorMsg").style.display = "block";
+        }
+    });
+</script>
+
+<script>
+    function addComment(eventId) {
+        const name = document.getElementById(`name-${eventId}`).value;
+        const text = document.getElementById(`text-${eventId}`).value;
+
+        fetch('/Comments/Add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: `eventId=${eventId}&userName=${name}&text=${text}`
+        })
+        .then(res => {
+            if (res.ok) {
+                location.reload(); // 🔥 أسهل حل حالياً
+            } else {
+                alert("Error adding comment");
+            }
+        });
+    }
+</script>

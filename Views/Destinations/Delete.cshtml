@@ -1,0 +1,39 @@
+﻿@model JordanInsider.Models.Destination
+@{
+    ViewData["Title"] = "Delete Destination";
+}
+
+<div class="container py-5">
+    <h2 class="fw-bold mb-3">Delete Destination</h2>
+
+    <div class="alert alert-warning">
+        Are you sure you want to delete <b>@Model.Name</b>?
+        <div class="small text-muted mt-1">This action cannot be undone.</div>
+    </div>
+
+    <div class="card p-3 shadow-sm mb-3">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-3">
+                <img class="img-fluid rounded"
+                     src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? Url.Content("~/img/placeholder.jpg") : Model.ImageUrl)"
+                     alt="@Model.Name" />
+            </div>
+            <div class="col-md-9">
+                <div><b>Category:</b> @Model.Category</div>
+                <div><b>Rating:</b> @Model.Rating</div>
+                <div class="text-muted small"><b>Created:</b> @Model.CreatedAt</div>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.DestinationId" />
+
+        <button type="submit" class="btn btn-danger">
+            <i class="fa-solid fa-trash me-2"></i> Yes, Delete
+        </button>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

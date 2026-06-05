@@ -1,0 +1,103 @@
+﻿@* @model JordanInsider.Models.BookingRequests
+@{
+    ViewData["Title"] = "Booking Details";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold mb-0">Booking Details</h2>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.BookingRequestId" class="btn btn-warning rounded-pill px-4">
+                <i class="fa-solid fa-pen-to-square me-2"></i> Edit
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Back</a>
+        </div>
+    </div>
+
+    <div class="card p-4 shadow-sm">
+        <div class="row g-3">
+            <div class="col-md-6"><b>Captain:</b> @Model.Driver.FullName</div>
+            <div class="col-md-6"><b>Status:</b> @Model.Status</div>
+
+            <div class="col-md-6"><b>Customer:</b> @Model.CustomerName</div>
+            <div class="col-md-6"><b>Trip Date:</b> @Model.TripDate.ToString("yyyy-MM-dd")</div>
+
+            <div class="col-md-6"><b>Passengers:</b> @Model.Passengers</div>
+            <div class="col-md-6"><b>Created:</b> @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
+
+            <div class="col-12"><b>Pickup Location:</b> @Model.PickupLocation</div>
+            <div class="col-12"><b>Contact:</b> @Model.ContactInfo</div>
+            <div class="col-md-6"><b>Trip Price:</b> @Model.TripPrice JOD</div>
+            <div class="col-md-6"><b>Deposit:</b> @Model.DepositAmount.ToString("0.00") JOD (@Model.DepositStatus)</div>
+            <div class="col-md-6"><b>Payment Reference:</b> @(string.IsNullOrWhiteSpace(Model.PaymentReference) ? "Not paid yet" : Model.PaymentReference)</div>
+            <div class="col-md-6"><b>Refund Status:</b> @Model.RefundStatus</div>
+            <div class="col-12"><b>Cancellation Policy:</b> @Model.CancellationPolicy</div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <div class="col-12">
+                    <b>Notes:</b>
+                    <div class="text-muted mt-1">@Model.Notes</div>
+                </div>
+            }
+        </div>
+
+        <div class="mt-4">
+            <a asp-action="Delete" asp-route-id="@Model.BookingRequestId"
+               class="btn btn-outline-danger rounded-pill px-4">
+                <i class="fa-solid fa-trash me-2"></i> Delete
+            </a>
+        </div>
+    </div>
+</div> *@
+@model JordanInsider.Models.Event
+@{
+    ViewData["Title"] = "Event Details";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">📌 Event Details</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">Back</a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" class="w-100" style="height:320px;object-fit:cover;" />
+        }
+
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">@Model.Category</span>
+                <span class="badge bg-dark px-3 py-2 rounded-pill">📍 @Model.Location</span>
+                <span class="badge bg-secondary px-3 py-2 rounded-pill">🗓 @Model.StartDateTime.ToString("MMM dd, yyyy - HH:mm")</span>
+            </div>
+
+            <h3 class="fw-bold">@Model.Title</h3>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Venue))
+            {
+                <div class="text-muted mt-2">Venue: <b>@Model.Venue</b></div>
+            }
+
+            @if (Model.EndDateTime != null)
+            {
+                <div class="text-muted mt-1">Ends: <b>@Model.EndDateTime.Value.ToString("MMM dd, yyyy - HH:mm")</b></div>
+            }
+
+            <p class="text-muted mt-3">@Model.Description</p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Price))
+            {
+                <div class="mt-3"><span class="fw-semibold">Price:</span> @Model.Price</div>
+            }
+
+            <div class="mt-4 d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.EventId" class="btn btn-warning rounded-pill px-4 fw-semibold">✏️ Edit</a>
+                <a asp-action="Delete" asp-route-id="@Model.EventId" class="btn btn-outline-danger rounded-pill px-4">🗑 Delete</a>
+            </div>
+           
+        </div>
+    </div>
+</div>

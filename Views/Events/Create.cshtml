@@ -1,0 +1,97 @@
+﻿@model JordanInsider.Models.Event
+@{
+    ViewData["Title"] = "Add Event";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">➕ Add New Event</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">Back</a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Title</label>
+                        <input asp-for="Title" class="form-control rounded-3" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Category</label>
+                        <select asp-for="Category" class="form-select rounded-3">
+                            <option value="">-- Select --</option>
+                            <option>Music</option>
+                            <option>Culture</option>
+                            <option>Food</option>
+                            <option>Festival</option>
+                        </select>
+                        <span asp-validation-for="Category" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Location</label>
+                        <input asp-for="Location" class="form-control rounded-3" />
+                        <span asp-validation-for="Location" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Venue (optional)</label>
+                        <input asp-for="Venue" class="form-control rounded-3" />
+                        <span asp-validation-for="Venue" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Start DateTime</label>
+                        <input asp-for="StartDateTime" type="datetime-local" class="form-control rounded-3" />
+                        <span asp-validation-for="StartDateTime" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">End DateTime (optional)</label>
+                        <input asp-for="EndDateTime" type="datetime-local" class="form-control rounded-3" />
+                        <span asp-validation-for="EndDateTime" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Image URL (optional)</label>
+                        <input asp-for="ImageUrl" class="form-control rounded-3" />
+                        <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea asp-for="Description" class="form-control rounded-3" rows="4"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Price (optional)</label>
+                        <input asp-for="Price" class="form-control rounded-3" placeholder="Free / 10 JOD" />
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Booking URL (optional)</label>
+                        <input asp-for="BookingUrl" class="form-control rounded-3" placeholder="https://..." />
+                        <span asp-validation-for="BookingUrl" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-warning rounded-pill px-4 fw-semibold">Save</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

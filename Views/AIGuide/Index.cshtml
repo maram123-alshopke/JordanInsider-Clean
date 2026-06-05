@@ -1,0 +1,347 @@
+﻿@* @{
+    ViewData["Title"] = "AI Guide";
+}
+
+<section class="ai-page py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <div class="ai-badge-circle">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <h2 class="fw-bold mb-1">Ask Nashmi (AI Guide)</h2>
+            <p class="text-muted small mb-0">Your virtual local expert for instant tips and itineraries.</p>
+        </div>
+
+        <div class="ai-chat-card">
+            <div class="ai-messages" id="aiMessages"></div>
+
+            <div class="ai-input-area">
+                <div class="ai-input-form">
+                    <input id="aiInput" class="ai-input" placeholder="Ask anything..." />
+                    <button type="button" class="ai-send-btn" id="aiSendBtn" title="Send">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+
+                <div class="ai-suggestions">
+                    <button type="button" class="ai-chip" data-s="Plan a 3-day trip">Plan a 3-day trip</button>
+                    <button type="button" class="ai-chip" data-s="Best Mansaf in Amman?">Best Mansaf in Amman?</button>
+                    <button type="button" class="ai-chip" data-s="Hidden waterfalls">Hidden waterfalls</button>
+                    <button type="button" class="ai-chip" data-s="Suggest a driver">Suggest a driver</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        const box = document.getElementById('aiMessages');
+        const input = document.getElementById('aiInput');
+        const sendBtn = document.getElementById('aiSendBtn');
+
+        // history in browser (so it feels like ChatGPT)
+        let history = JSON.parse(localStorage.getItem('ai_history') || '[]');
+
+        function saveHistory() {
+            localStorage.setItem('ai_history', JSON.stringify(history.slice(-20))); // آخر 20 رسالة
+        }
+
+        function scrollBottom() {
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function addMsg(role, text) {
+            const row = document.createElement('div');
+            row.className = 'ai-row' + (role === 'user' ? ' user' : '');
+
+            const avatar = document.createElement('div');
+            avatar.className = 'ai-avatar ' + (role === 'user' ? 'user' : 'bot');
+            avatar.innerHTML = role === 'user'
+                ? '<i class="fa-solid fa-user"></i>'
+                : '<i class="fa-solid fa-robot"></i>';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'ai-bubble ' + (role === 'user' ? 'user' : 'bot');
+            bubble.innerHTML = (text || '').replaceAll('\n', '<br/>');
+
+            row.appendChild(avatar);
+            row.appendChild(bubble);
+            box.appendChild(row);
+            scrollBottom();
+        }
+
+        function addThinking() {
+            const row = document.createElement('div');
+            row.id = 'thinkingRow';
+            row.className = 'ai-row';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'ai-avatar bot';
+            avatar.innerHTML = '<i class="fa-solid fa-robot"></i>';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'ai-bubble bot';
+            bubble.innerHTML = '<span class="ai-thinking">Thinking...</span>';
+
+            row.appendChild(avatar);
+            row.appendChild(bubble);
+            box.appendChild(row);
+            scrollBottom();
+        }
+
+        function removeThinking() {
+            const t = document.getElementById('thinkingRow');
+            if (t) t.remove();
+        }
+
+        // initial welcome
+        if (history.length === 0) {
+            addMsg('assistant', "Marhaba! I'm Nashmi 🇯🇴 Ask me anything about Jordan: trips, food, hidden gems, or drivers.");
+            history.push({ role: 'assistant', text: "Marhaba! I'm Nashmi 🇯🇴 Ask me anything about Jordan: trips, food, hidden gems, or drivers." });
+            saveHistory();
+        } else {
+            history.forEach(m => addMsg(m.role, m.text));
+        }
+
+        async function send() {
+            const text = input.value.trim();
+            if (!text) return;
+
+            addMsg('user', text);
+            history.push({ role: 'user', text });
+            saveHistory();
+
+            input.value = '';
+            input.focus();
+
+            addThinking();
+
+            const res = await fetch('@Url.Action("Send", "AIGuide")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: text,
+                    history: history.map(x => ({
+                        role: x.role === 'assistant' ? 'assistant' : 'user',
+                        text: x.text
+                    }))
+                })
+            });
+
+            const data = await res.json();
+            removeThinking();
+
+            addMsg('assistant', data.reply || 'No reply.');
+            history.push({ role: 'assistant', text: data.reply || 'No reply.' });
+            saveHistory();
+        }
+
+        sendBtn.addEventListener('click', send);
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') send();
+        });
+
+        document.querySelectorAll('.ai-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                input.value = btn.getAttribute('data-s');
+                input.focus();
+            });
+        });
+    </script>
+}
+ *@
+ ﻿@{
+    ViewData["Title"] = "AI Guide";
+}
+
+<section class="ai-page py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <div class="ai-badge-circle">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <h2 class="fw-bold mb-1">Ask Nashmi (AI Guide)</h2>
+            <p class="text-muted small mb-0">Your virtual local expert for instant tips and itineraries.</p>
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill mt-3" id="aiClearBtn">
+                <i class="fa-solid fa-rotate-left me-1"></i>
+                Clear chat
+            </button>
+        </div>
+
+        <div class="ai-chat-card">
+            <div class="ai-messages" id="aiMessages"></div>
+
+            <div class="ai-input-area">
+                <div class="ai-input-form">
+                    <input id="aiInput" class="ai-input" placeholder="Ask anything..." />
+                    <button type="button" class="ai-send-btn" id="aiSendBtn" title="Send">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+
+                <div class="ai-suggestions">
+                    <button type="button" class="ai-chip" data-s="Plan a 3-day trip">Plan a 3-day trip</button>
+                    <button type="button" class="ai-chip" data-s="Best Mansaf in Amman?">Best Mansaf in Amman?</button>
+                    <button type="button" class="ai-chip" data-s="Hidden waterfalls">Hidden waterfalls</button>
+                    <button type="button" class="ai-chip" data-s="Suggest a driver">Suggest a driver</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        const box = document.getElementById('aiMessages');
+        const input = document.getElementById('aiInput');
+        const sendBtn = document.getElementById('aiSendBtn');
+        const clearBtn = document.getElementById('aiClearBtn');
+        let isSending = false;
+
+        // history in browser (so it feels like ChatGPT)
+        let history = JSON.parse(localStorage.getItem('ai_history') || '[]');
+
+        // Remove old prototype replies such as "Echo: ..." that may still be saved in the browser.
+        if (history.some(m => (m.text || '').startsWith('Echo:'))) {
+            history = [];
+            localStorage.removeItem('ai_history');
+        }
+
+        function saveHistory() {
+            localStorage.setItem('ai_history', JSON.stringify(history.slice(-20))); // آخر 20 رسالة
+        }
+
+        function scrollBottom() {
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function addMsg(role, text) {
+            const row = document.createElement('div');
+            row.className = 'ai-row' + (role === 'user' ? ' user' : '');
+
+            const avatar = document.createElement('div');
+            avatar.className = 'ai-avatar ' + (role === 'user' ? 'user' : 'bot');
+            avatar.innerHTML = role === 'user'
+                ? '<i class="fa-solid fa-user"></i>'
+                : '<i class="fa-solid fa-robot"></i>';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'ai-bubble ' + (role === 'user' ? 'user' : 'bot');
+            bubble.innerHTML = (text || '').replaceAll('\n', '<br/>');
+
+            row.appendChild(avatar);
+            row.appendChild(bubble);
+            box.appendChild(row);
+            scrollBottom();
+        }
+
+        function addThinking() {
+            const row = document.createElement('div');
+            row.id = 'thinkingRow';
+            row.className = 'ai-row';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'ai-avatar bot';
+            avatar.innerHTML = '<i class="fa-solid fa-robot"></i>';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'ai-bubble bot';
+            bubble.innerHTML = '<span class="ai-thinking">Thinking...</span>';
+
+            row.appendChild(avatar);
+            row.appendChild(bubble);
+               box.appendChild(row);
+            scrollBottom();
+        }
+
+        function removeThinking() {
+            const t = document.getElementById('thinkingRow');
+            if (t) t.remove();
+        }
+
+        // initial welcome
+        if (history.length === 0) {
+            addMsg('assistant', "Marhaba! I'm Nashmi 🇯🇴 Ask me anything about Jordan: trips, food, hidden gems, or drivers.");
+            history.push({ role: 'assistant', text: "Marhaba! I'm Nashmi 🇯🇴 Ask me anything about Jordan: trips, food, hidden gems, or drivers." });
+            saveHistory();
+        } else {
+            history.forEach(m => addMsg(m.role, m.text));
+        }
+
+        async function send() {
+            if (isSending) return;
+
+            const text = input.value.trim();
+            if (!text) return;
+
+            isSending = true;
+            sendBtn.disabled = true;
+
+            addMsg('user', text);
+            history.push({ role: 'user', text });
+            saveHistory();
+
+            input.value = '';
+            input.focus();
+
+            addThinking();
+
+            try {
+                const res = await fetch('@Url.Action("Send", "AIGuide")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: text,
+                        history: history.map(x => ({
+                            role: x.role === 'assistant' ? 'assistant' : 'user',
+                            text: x.text
+                        }))
+                    })
+                });
+
+                const data = await res.json();
+                removeThinking();
+
+                const reply = data.reply || 'I could not generate a reply right now.';
+                addMsg('assistant', reply);
+                history.push({ role: 'assistant', text: reply });
+                saveHistory();
+            } catch {
+                removeThinking();
+                const reply = 'Sorry, Nashmi could not connect right now. Please try again.';
+                addMsg('assistant', reply);
+                history.push({ role: 'assistant', text: reply });
+                saveHistory();
+            } finally {
+                isSending = false;
+                sendBtn.disabled = false;
+                input.focus();
+            }
+        }
+
+        sendBtn.addEventListener('click', send);
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') send();
+        });
+
+        document.querySelectorAll('.ai-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                input.value = btn.getAttribute('data-s');
+                input.focus();
+            });
+        });
+
+        clearBtn.addEventListener('click', () => {
+            history = [];
+            localStorage.removeItem('ai_history');
+            box.innerHTML = '';
+
+            const welcome = "Marhaba! I'm Nashmi 🇯🇴 Ask me anything about Jordan: trips, food, hidden gems, or drivers.";
+            addMsg('assistant', welcome);
+            history.push({ role: 'assistant', text: welcome });
+            saveHistory();
+            input.focus();
+        });
+    </script>
+}

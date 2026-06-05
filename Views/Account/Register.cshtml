@@ -1,0 +1,70 @@
+﻿@model JordanInsider.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+    Layout = "_Layout";
+}
+
+<div class="auth-wrap">
+    <div class="auth-card2">
+        <div class="auth-header">
+            <div class="auth-icon">
+                <i class="fa-regular fa-compass"></i>
+            </div>
+            <h2>Create Account</h2>
+            <p>Join our community of explorers</p>
+        </div>
+
+        <div class="auth-social">
+            <button type="button" class="auth-social-btn">
+                <i class="bi bi-google"></i> Google
+            </button>
+            
+        </div>
+
+        <div class="auth-divider"><span>Or continue with</span></div>
+
+        <form asp-action="Register" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+
+            <label class="auth-label">Full Name</label>
+            <div class="auth-input">
+                <i class="bi bi-person"></i>
+                <input asp-for="FullName" placeholder="John Doe" />
+            </div>
+            <span asp-validation-for="FullName" class="text-danger small"></span>
+
+            <label class="auth-label">Email Address</label>
+            <div class="auth-input">
+                <i class="bi bi-envelope"></i>
+                <input asp-for="Email" type="email" placeholder="name@example.com" />
+            </div>
+            <span asp-validation-for="Email" class="text-danger small"></span>
+
+            <label class="auth-label">Password</label>
+            <div class="auth-input">
+                <i class="bi bi-lock"></i>
+                <input asp-for="Password" type="password" placeholder="••••••••" />
+            </div>
+            <span asp-validation-for="Password" class="text-danger small"></span>
+
+            <button type="submit" class="auth-submit">
+                Create Account <i class="bi bi-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Already have an account?
+            <a asp-action="Login" asp-controller="Account">Sign In</a>
+        </div>
+
+        <div class="auth-bottom">
+            By continuing, you agree to our Terms of Service and Privacy Policy.
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,67 @@
+﻿@model List<JordanInsider.Models.RewardPointTransaction>
+@{
+    ViewData["Title"] = "Rewards";
+    var leaderboard = (ViewBag.Leaderboard as IEnumerable<JordanInsider.Controllers.RewardLeader>) ?? Enumerable.Empty<JordanInsider.Controllers.RewardLeader>();
+}
+
+<section class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="fw-bold">Your Rewards</h1>
+                    <div class="display-4 fw-bold text-warning">@ViewBag.TotalPoints</div>
+                    <p class="text-muted">Points are awarded only for approved verified comments.</p>
+                    <div class="alert alert-info">Redeem idea: 100 points = discount coupon, 200 points = free-trip raffle entry.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold">Point History</h4>
+                    @if (Model.Count == 0)
+                    {
+                        <div class="text-muted">No points yet.</div>
+                    }
+                    else
+                    {
+                        <table class="table">
+                            <thead><tr><th>Date</th><th>Reason</th><th>Points</th></tr></thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                        <td>@item.Reason</td>
+                                        <td class="fw-bold text-success">+@item.Points</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold">Leaderboard</h4>
+                    <div class="row g-3">
+                        @foreach (var user in leaderboard)
+                        {
+                            <div class="col-md-4">
+                                <div class="border rounded-3 p-3">
+                                    <b>@user.UserName</b>
+                                    <div class="text-warning fw-bold">@user.Points points</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

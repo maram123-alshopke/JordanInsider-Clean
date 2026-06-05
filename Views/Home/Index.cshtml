@@ -1,0 +1,195 @@
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="home-dark-bg">
+
+    <!-- HERO SECTION -->
+    <div class="position-relative text-white hero-section">
+
+        <div class="hero-overlay"></div>
+
+        <div class="container position-relative d-flex align-items-center h-100">
+            <div class="row">
+                <div class="col-lg-8">
+
+                    <span class="badge bg-warning text-dark mb-3 px-3 py-2">
+                        WELCOME TO JORDAN
+                    </span>
+
+                    <h1 class="display-4 fw-bold mt-3">
+                        Uncover the <br />
+                        <span class="text-warning">Hidden Gems</span>
+                    </h1>
+
+                    <p class="lead mt-4">
+                        Explore the wonders of Jordan beyond the map.
+                        Discover iconic destinations, hidden community gems,
+                        and get guidance from locals and AI.
+                    </p>
+
+                    <div class="mt-4">
+                        <a href="@Url.Action("Index", "Destinations")"
+                           class="btn btn-warning btn-lg me-3">
+                            Explore Places
+                        </a>
+
+                        <a href="@Url.Action("Index", "AIGuide")"
+                           class="btn btn-outline-light btn-lg">
+                            Ask AI Guide 
+                        </a>
+                       @*  <a href="@Url.Action("Index", "SmartTravel")"
+                           class="btn btn-outline-light btn-lg">
+                            Group Travel & Currency Exchange 
+                        </a> *@
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WHY JORDANINSIDER -->
+    <section class="why-section">
+        <div class="container py-5">
+
+            <div class="text-center mb-5">
+                <h2 class="fw-bold text-white">Why JordanInsider?</h2>
+                <p class="why-subtitle">
+                    Everything you need to explore Jordan like a local.
+                </p>
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <h5 class="fw-bold">Iconic Destinations</h5>
+                        <p>
+                            Discover Petra, Wadi Rum, Jerash and more with curated insights.
+                        </p>
+                        <a href="@Url.Action("Index", "Destinations")"
+                           class="btn btn-warning btn-sm">
+                            View Destinations
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <h5 class="fw-bold">Lasts Events</h5>
+                        <p>
+                            Don't Miss the Opportunity.
+                        </p>
+                        <a href="@Url.Action("Index", "Events")"
+                           class="btn btn-warning btn-sm">
+                            Explore Events
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <h5 class="fw-bold">AI Travel Guide</h5>
+                        <p>
+                            Get smart travel recommendations tailored to your trip.
+                        </p>
+                        <a href="@Url.Action("Index", "AIGuide")"
+                           class="btn btn-warning btn-sm">
+                            Try AI Guide
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <!-- COUNTER SECTION -->
+    <section class="counter-section text-white">
+        <div class="container py-5">
+            <div class="row text-center g-4">
+
+                <div class="col-md-3">
+                    <div class="counter-box">
+                        <h2 class="counter" data-target="@ViewBag.DestinationsCount">0</h2>
+                        <p>Destinations</p>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="counter-box">
+                        <h2 class="counter" data-target="@ViewBag.DriversCount">0</h2>
+                        <p>Local Captains</p>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="counter-box">
+                        <h2 class="counter" data-target="@ViewBag.EventsCount">0</h2>
+                        <p>Events</p>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="counter-box">
+                        <h2 class="counter" data-target="@ViewBag.ReviewsCount">0</h2>
+                        <p>Community Reviews</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- CALL TO ACTION -->
+    <section class="cta-section text-white text-center">
+        <div class="container py-5">
+            <h2 class="fw-bold mb-3">Start Your Journey Today</h2>
+            <p class="mb-4">
+                Jordan is full of stories, adventures, and unforgettable places.
+            </p>
+            <a href="@Url.Action("Index", "Destinations")" class="btn btn-warning btn-lg">
+                Start Exploring
+            </a>
+        </div>
+    </section>
+
+</div>
+@section Scripts {
+    <script>
+        const counters = document.querySelectorAll('.counter');
+        const speed = 200;
+
+        const startCounters = () => {
+            counters.forEach(counter => {
+                const updateCount = () => {
+                    const target = +counter.getAttribute('data-target');
+                    const count = +counter.innerText;
+
+                    const inc = Math.ceil(target / speed);
+
+                    if (count < target) {
+                        counter.innerText = count + inc;
+                        setTimeout(updateCount, 15);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+
+                updateCount();
+            });
+        };
+
+        // Trigger animation when section appears
+        const observer = new IntersectionObserver(entries => {
+            if (entries[0].isIntersecting) {
+                startCounters();
+                observer.disconnect();
+            }
+        });
+
+        observer.observe(document.querySelector('.counter-section'));
+    </script>
+}

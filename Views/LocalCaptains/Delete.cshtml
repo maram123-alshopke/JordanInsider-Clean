@@ -1,0 +1,34 @@
+﻿@model JordanInsider.Models.Driver
+@{
+    ViewData["Title"] = "Delete Captain";
+}
+
+<div class="container py-5">
+    <h2 class="fw-bold mb-3">Delete Captain</h2>
+
+    <div class="alert alert-warning">
+        Are you sure you want to delete <b>@(string.IsNullOrWhiteSpace(Model.FullName) ? "Local Captain" : Model.FullName)</b>?
+        <div class="small text-muted mt-1">This action cannot be undone.</div>
+    </div>
+
+    <div class="card p-3 shadow-sm mb-3">
+        <div><b>Location:</b> @(string.IsNullOrWhiteSpace(Model.Location) ? "Jordan" : Model.Location)</div>
+        <div><b>Languages:</b> @(string.IsNullOrWhiteSpace(Model.Languages) ? "English" : Model.Languages)</div>
+        <div><b>Rating:</b> @((Model.Rating ?? 0).ToString("0.0"))</div>
+        <div><b>Starting Trip Price:</b> @((Model.StartingTripPrice ?? 0).ToString("0.00")) JOD</div>
+        <div><b>Verified:</b> @(Model.IsVerified == true ? "Yes" : "No")</div>
+    </div>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.DriverId" />
+
+        <button type="submit" class="btn btn-danger rounded-pill px-4">
+            <i class="fa-solid fa-trash me-2"></i> Yes, Delete
+        </button>
+
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 ms-2">
+            Cancel
+        </a>
+    </form>
+</div>

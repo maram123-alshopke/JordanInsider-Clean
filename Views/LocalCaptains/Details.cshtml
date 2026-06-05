@@ -1,0 +1,86 @@
+﻿@model JordanInsider.Models.Driver
+@{
+    ViewData["Title"] = "Captain Details";
+
+    string ResolveImage(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return Url.Content("~/img/placeholder.jpg");
+
+        url = url.Trim();
+
+        if (url.StartsWith("http://") || url.StartsWith("https://"))
+            return url;
+
+        if (url.StartsWith("~/"))
+            return Url.Content(url);
+
+        if (url.StartsWith("/"))
+            return Url.Content("~" + url);
+
+        if (url.StartsWith("img/") || url.StartsWith("images/"))
+            return Url.Content("~/" + url);
+
+        return Url.Content("~/img/" + url);
+    }
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold mb-0">@(string.IsNullOrWhiteSpace(Model.FullName) ? "Local Captain" : Model.FullName)</h2>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.DriverId" class="btn btn-warning rounded-pill px-4">
+                <i class="fa-solid fa-pen-to-square me-2"></i> Edit
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Back</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4 text-center">
+            <img src="@ResolveImage(Model.ImageUrl)"
+                 class="rounded-circle mb-3"
+                 style="width:160px;height:160px;object-fit:cover;"
+                 alt="@(string.IsNullOrWhiteSpace(Model.FullName) ? "Local Captain" : Model.FullName)" />
+
+            @if (Model.IsVerified == true)
+            {
+                <div class="badge bg-success">
+                    <i class="fa-solid fa-circle-check me-1"></i> Verified
+                </div>
+            }
+        </div>
+
+        <div class="col-md-8">
+            <div class="card p-4 shadow-sm">
+                <div><b>Location:</b> @(string.IsNullOrWhiteSpace(Model.Location) ? "Jordan" : Model.Location)</div>
+                <div class="mt-2"><b>Languages:</b> @(string.IsNullOrWhiteSpace(Model.Languages) ? "English" : Model.Languages)</div>
+                @if (!string.IsNullOrWhiteSpace(Model.CarType))
+                {
+                    <div class="mt-2"><b>Car Type:</b> @Model.CarType</div>
+                }
+                <div class="mt-2"><b>Rating:</b> @((Model.Rating ?? 0).ToString("0.0")) / 5</div>
+                <div class="mt-2"><b>Starting Trip Price:</b> @((Model.StartingTripPrice ?? 0).ToString("0.00")) JOD / trip</div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Bio))
+                {
+                    <hr />
+                    <p class="text-muted">@Model.Bio</p>
+                }
+
+                <div class="mt-3 d-flex gap-2">
+                    <a href="@Url.Action("Create", "BookingRequests", new { driverId = Model.DriverId })"
+                       class="btn btn-warning rounded-pill px-4 shadow">
+                        <i class="fa-solid fa-calendar-check me-2"></i> Book this Captain
+                    </a>
+
+                    <a asp-action="Delete" asp-route-id="@Model.DriverId"
+                       class="btn btn-outline-danger rounded-pill px-4">
+                        <i class="fa-solid fa-trash me-2"></i> Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

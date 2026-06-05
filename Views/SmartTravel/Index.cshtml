@@ -1,0 +1,100 @@
+﻿@model JordanInsider.Models.SmartTravelViewModel
+@{
+    ViewData["Title"] = "Smart Travel";
+}
+
+<section class="smart-hero">
+    <div class="container py-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <div class="brand-lockup mb-3">
+                    <span class="brand-mark"><i class="fa-regular fa-compass"></i></span>
+                    <span class="brand-name">Jordan<span>Insider</span></span>
+                </div>
+                <h1 class="fw-bold">Explore Jordan with safer comments, trusted rankings, and smarter trip planning.</h1>
+                <p class="text-muted mt-3">
+                    A clean travel platform identity built around exploration, safety, and community.
+                </p>
+            </div>
+            <div class="col-lg-5">
+                <div class="trust-panel">
+                    <h5 class="fw-bold">Comment Security System</h5>
+                    <div class="feature-line"><i class="fa-solid fa-user-check"></i> Verified users receive higher trust scores.</div>
+                    <div class="feature-line"><i class="fa-solid fa-shield-halved"></i> AI-style moderation flags spam, fake reviews, and abuse.</div>
+                    <div class="feature-line"><i class="fa-solid fa-flag"></i> Travelers can report suspicious comments.</div>
+                    <div class="feature-line"><i class="fa-solid fa-award"></i> Useful approved comments earn reward points.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-4">
+        <div class="col-md-6 col-xl-3">
+            <a asp-controller="GroupTravel" asp-action="Index" class="smart-card d-block text-decoration-none text-dark h-100">
+                <h5 class="fw-bold">Group Travel</h5>
+                <p class="text-muted">Open trips with organizer source, privacy consent, and booking requests.</p>
+                <span class="badge bg-success">@ViewBag.GroupTripCount open trips</span>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <a asp-controller="CurrencyExchange" asp-action="Index" class="smart-card d-block text-decoration-none text-dark h-100">
+                <h5 class="fw-bold">Currency Exchange</h5>
+                <p class="text-muted">Nearby exchange offices ranked by distance, rates, hours, and reliability.</p>
+                <span class="badge bg-warning text-dark">@ViewBag.ExchangeCount offices</span>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <a asp-controller="TrustedRanking" asp-action="Index" class="smart-card d-block text-decoration-none text-dark h-100">
+                <h5 class="fw-bold">Trusted Ranking</h5>
+                <p class="text-muted">Destination ranking based on verified behavior and AI comment trust.</p>
+                <span class="badge bg-dark">@ViewBag.TrustedRankingCount destinations</span>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <a asp-controller="Rewards" asp-action="Index" class="smart-card d-block text-decoration-none text-dark h-100">
+                <h5 class="fw-bold">Rewards</h5>
+                <p class="text-muted">Real point ledger for approved verified comments and redemptions.</p>
+                <span class="badge bg-success">@ViewBag.RewardCount points awarded</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="ranking-band py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <h3 class="fw-bold">Ranking Destinations Without Fake Ratings</h3>
+                <p class="text-muted">
+                    Destination ranking should use behavior and verified signals instead of public star ratings alone.
+                </p>
+                <div class="factor-grid">
+                    @foreach (var factor in Model.RankingFactors)
+                    {
+                        <span><i class="fa-solid fa-check"></i> @factor</span>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <h3 class="fw-bold">Reward System for Comments</h3>
+                <div class="reward-list">
+                    <div><b>+10 points</b> for approved verified comments.</div>
+                    <div><b>+5 points</b> when other users mark a comment helpful.</div>
+                    <div><b>0 points</b> for pending, spam, abusive, or reported comments.</div>
+                    <div><b>Redeem</b> for discounts or free-trip raffle entries.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .smart-hero {
+        background: #f7faf7;
+        border-bottom: 1px solid #e3ece5;
+    }
+
+    .brand-lockup {
+        display: flex;

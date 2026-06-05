@@ -1,0 +1,74 @@
+﻿@model JordanInsider.Models.BookingRequests
+@{
+    ViewData["Title"] = "Booking Details";
+}
+
+<div class="container py-5">
+    @if (TempData["PaymentError"] != null)
+    {
+        <div class="alert alert-danger">@TempData["PaymentError"]</div>
+    }
+    @if (TempData["PaymentSuccess"] != null)
+    {
+        <div class="alert alert-success">@TempData["PaymentSuccess"]</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold mb-0">Booking Details</h2>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.BookingRequestId" class="btn btn-warning rounded-pill px-4">
+                <i class="fa-solid fa-pen-to-square me-2"></i> Edit
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Back</a>
+        </div>
+    </div>
+
+    <div class="card p-4 shadow-sm">
+        <div class="row g-3">
+            <div class="col-md-6"><b>Captain:</b> @(string.IsNullOrWhiteSpace(Model.Driver.FullName) ? "Local Captain" : Model.Driver.FullName)</div>
+            <div class="col-md-6"><b>Status:</b> @Model.Status</div>
+
+            <div class="col-md-6"><b>Customer:</b> @Model.CustomerName</div>
+            <div class="col-md-6"><b>Trip Date:</b> @Model.TripDate.ToString("yyyy-MM-dd")</div>
+
+            <div class="col-md-6"><b>Passengers:</b> @Model.Passengers</div>
+            <div class="col-md-6"><b>Created:</b> @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
+
+            <div class="col-12"><b>Pickup Location:</b> @Model.PickupLocation</div>
+            <div class="col-12"><b>Contact:</b> @Model.ContactInfo</div>
+            <div class="col-md-6"><b>Trip Price:</b> @Model.TripPrice.ToString("0.00") JOD</div>
+            <div class="col-md-6"><b>Platform Commission:</b> @Model.PlatformCommission.ToString("0.00") JOD</div>
+            <div class="col-md-6"><b>Deposit:</b> @Model.DepositAmount.ToString("0.00") JOD (@Model.DepositStatus)</div>
+            <div class="col-md-6"><b>Payment Reference:</b> @(Model.DepositStatus == "Paid" && !string.IsNullOrWhiteSpace(Model.PaymentReference) ? Model.PaymentReference : "Not paid yet")</div>
+            <div class="col-md-6"><b>Refund Status:</b> @Model.RefundStatus</div>
+            <div class="col-12"><b>Cancellation Policy:</b> @Model.CancellationPolicy</div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <div class="col-12">
+                    <b>Notes:</b>
+                    <div class="text-muted mt-1">@Model.Notes</div>
+                </div>
+            }
+        </div>
+
+        <div class="mt-4">
+            @if (Model.DepositStatus != "Paid")
+            {
+                <form asp-controller="Payments" asp-action="PayBookingDeposit" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="bookingId" value="@Model.BookingRequestId" />
+                    <button type="submit" class="btn btn-success rounded-pill px-4 me-2">
+                        <i class="fa-solid fa-credit-card me-2"></i>
+                        Pay by Card
+                    </button>
+                </form>
+            }
+
+            <a asp-action="Delete" asp-route-id="@Model.BookingRequestId"
+               class="btn btn-outline-danger rounded-pill px-4">
+                <i class="fa-solid fa-trash me-2"></i> Delete
+            </a>
+        </div>
+    </div>
+</div>

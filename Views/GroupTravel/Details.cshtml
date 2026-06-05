@@ -1,0 +1,67 @@
+﻿@model JordanInsider.Models.GroupTravelOpportunity
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="container py-5">
+    <a asp-action="Index" class="btn btn-outline-secondary mb-3">Back</a>
+
+    @if (TempData["BookingMessage"] != null)
+    {
+        <div class="alert alert-info">@TempData["BookingMessage"]</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" class="card-img-top" alt="@Model.Title" style="max-height: 360px; object-fit: cover;" />
+                }
+                <div class="card-body p-4">
+                    <h1 class="fw-bold">@Model.Title</h1>
+                    <div class="text-muted mb-3">@Model.DestinationName | @Model.Interests</div>
+                    <div class="row g-3">
+                        <div class="col-md-6"><b>Date:</b> @Model.TripDate.ToString("yyyy-MM-dd HH:mm")</div>
+                        <div class="col-md-6"><b>Seats:</b> @Model.AvailableSeats</div>
+                        <div class="col-md-6"><b>Price:</b> @Model.PricePerPerson.ToString("0.00") JOD/person</div>
+                        <div class="col-md-6"><b>Languages:</b> @Model.Languages</div>
+                        <div class="col-md-6"><b>Organizer:</b> @Model.OrganizerName</div>
+                        <div class="col-12"><b>Organizer contact:</b> @Model.ContactInfo</div>
+                        <div class="col-12">
+                            <b>Source:</b> @Model.SourcePlatform - @Model.SourceName
+                            @if (!string.IsNullOrWhiteSpace(Model.SourceUrl))
+                            {
+                                <a href="@Model.SourceUrl" target="_blank" class="ms-2">Open original listing</a>
+                            }
+                        </div>
+                        <div class="col-12"><b>Privacy:</b> @Model.PrivacyNote</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <form asp-action="Book" method="post" class="card border-0 shadow-sm">
+                @Html.AntiForgeryToken()
+                <div class="card-body p-4">
+                    <h4 class="fw-bold">Request Booking</h4>
+                    <input type="hidden" name="groupTravelOpportunityId" value="@Model.GroupTravelOpportunityId" />
+                    <label class="form-label mt-3">Name</label>
+                    <input name="travelerName" class="form-control" />
+                    <label class="form-label mt-3">Contact info</label>
+                    <input name="contactInfo" class="form-control" placeholder="Phone / WhatsApp / Email" />
+                    <label class="form-label mt-3">Seats</label>
+                    <input name="seatsRequested" class="form-control" type="number" min="1" max="@Model.AvailableSeats" value="1" />
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" name="consentToShareContact" value="true" id="consent" />
+                        <label class="form-check-label" for="consent">
+                            I agree to share my contact with this organizer.
+                        </label>
+                    </div>
+                    <button class="btn btn-warning w-100 mt-3">Send Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,181 @@
+﻿@model List<JordanInsider.Models.MatchSpot>
+
+@{
+    ViewData["Title"] = "🏆 MatchSpots";
+
+    string ResolveImage(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return Url.Content("~/img/placeholder.jpg");
+
+        url = url.Trim();
+
+        if (url.StartsWith("http://") || url.StartsWith("https://"))
+            return url;
+
+        if (url.StartsWith("~/"))
+            return Url.Content(url);
+
+        if (url.StartsWith("/"))
+            return Url.Content("~" + url);
+
+        if (url.StartsWith("img/") || url.StartsWith("images/"))
+            return Url.Content("~/" + url);
+
+        return Url.Content("~/img/" + url);
+    }
+
+    string NormalizeType(string? type)
+    {
+        if (string.IsNullOrWhiteSpace(type)) return "other";
+        type = type.Trim().ToLower();
+
+        if (type.Contains("cafe")) return "cafe";
+        if (type.Contains("mall")) return "mall";
+        if (type.Contains("cinema")) return "cinema";
+
+        return type;
+    }
+
+    string GoogleMapsLink(string location, string name)
+    {
+        var q = Uri.EscapeDataString($"{name} {location}");
+        return $"https://www.google.com/maps/search/?api=1&query={q}";
+    }
+}
+
+<!-- ================= HERO ================= -->
+<section class="match-hero">
+    <div class="match-hero-overlay"></div>
+
+    <div class="container match-hero-content">
+        <div class="pb-5 text-white">
+            <span class="badge bg-warning text-dark mb-3 px-3 py-2">
+                🏆 FIFA WORLD CUP 2026
+            </span>
+
+            <h1 class="display-4 fw-bold mt-3">Where to Watch</h1>
+
+            <p class="lead mt-4">
+                Find the best spots in Jordan to cheer for your team.
+                From electric sports bars to massive cinema screens.
+            </p>
+
+            <a asp-action="Create" class="btn btn-warning rounded-pill px-4 mt-3">
+                <i class="fa-solid fa-plus me-2"></i> Add MatchSpot
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ================= FILTERS ================= -->
+<div class="container my-5 text-center">
+    <div class="btn-group" role="group">
+        <button class="btn btn-warning rounded-pill px-4 filter-btn active" data-filter="all">
+            🌍 All Venues
+        </button>
+        <button class="btn btn-outline-secondary rounded-pill px-4 filter-btn" data-filter="cafe">
+            ☕ Cafes
+        </button>
+        <button class="btn btn-outline-secondary rounded-pill px-4 filter-btn" data-filter="mall">
+            🛍️ Malls
+        </button>
+        <button class="btn btn-outline-secondary rounded-pill px-4 filter-btn" data-filter="cinema">
+            🎬 Cinemas
+        </button>
+    </div>
+</div>
+
+<!-- ================= CARDS ================= -->
+<section class="page-section">
+    <div class="page-container">
+        <div class="row g-4" id="venuesContainer">
+
+            @foreach (var v in Model)
+            {
+                var type = NormalizeType(v.Type);
+
+                <div class="col-md-6 col-lg-4 venue-card" data-type="@type">
+                    <div class="destination-card h-100">
+                        <img src="@ResolveImage(v.ImageUrl)" alt="@v.Name">
+
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="fw-bold mb-1">@v.Name</h5>
+                                    <p class="text-muted small mb-2">📍 @v.Location</p>
+                                </div>
+
+                                <div class="text-end">
+                                    <span class="rating">★ @v.Rating.ToString("0.0")</span>
+                                    @if (v.HasBooking)
+                                    {
+                                        <div class="badge bg-success mt-2">Booking</div>
+                                    }
+                                </div>
+                            </div>
+
+                            <a href="@GoogleMapsLink(v.Location, v.Name)"
+                               target="_blank"
+                               class="btn btn-outline-dark w-100 rounded-pill mt-3">
+                                Get Directions
+                            </a>
+
+                            <!-- CRUD Icons -->
+                            <div class="d-flex justify-content-end gap-3 mt-3">
+                                <a asp-action="Details" asp-route-id="@v.MatchSpotId" class="text-dark" title="Details">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@v.MatchSpotId" class="text-dark" title="Edit">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@v.MatchSpotId" class="text-danger" title="Delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        @if (Model == null || Model.Count == 0)
+        {
+            <div class="text-center text-muted mt-5">
+                <i class="fa-regular fa-face-frown fa-2x mb-2"></i>
+                <div>No match spots yet.</div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const venueCards = document.querySelectorAll('.venue-card');
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+
+                filterButtons.forEach(b => {
+                    b.classList.remove('btn-warning', 'active');
+                    b.classList.add('btn-outline-secondary');
+                });
+
+                btn.classList.add('btn-warning', 'active');
+                btn.classList.remove('btn-outline-secondary');
+
+                const filter = btn.getAttribute('data-filter');
+
+                venueCards.forEach(card => {
+                    card.style.display =
+                        filter === 'all' || card.dataset.type === filter
+                            ? 'block'
+                            : 'none';
+                });
+            });
+        });
+    </script>
+}

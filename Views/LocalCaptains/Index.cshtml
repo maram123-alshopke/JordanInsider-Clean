@@ -1,0 +1,190 @@
+﻿﻿
+@model List<JordanInsider.Models.Driver>
+
+@{
+    ViewData["Title"] = "Local Captains";
+
+    string ResolveImage(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return Url.Content("~/img/placeholder.jpg");
+
+        url = url.Trim();
+
+        if (url.StartsWith("http://") || url.StartsWith("https://"))
+            return url;
+
+        if (url.StartsWith("~/"))
+            return Url.Content(url);
+
+        if (url.StartsWith("/"))
+            return Url.Content("~" + url);
+
+        if (url.StartsWith("img/") || url.StartsWith("images/"))
+            return Url.Content("~/" + url);
+
+        return Url.Content("~/img/" + url);
+    }
+
+    // نجوم بسيطة
+    string Stars(decimal? rating)
+    {
+        var r = (int)Math.Round((double)(rating ?? 0));
+        r = Math.Clamp(r, 0, 5);
+        return new string('★', r) + new string('☆', 5 - r);
+    }
+}
+
+<section class="page-section">
+    <div class="page-container">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+            <div>
+                <h1 class="page-title">Meet Our Captains</h1>
+                <p class="page-subtitle">
+                    Trusted local drivers and guides across Jordan.
+                </p>
+            </div>
+
+            @{
+                var email = (Context.Session.GetString("UserEmail") ?? "").ToLower();
+            }
+
+            @if (email == "admin@jordan.com")
+            {
+                <a asp-action="Create" class="btn btn-warning px-4 py-2 rounded-pill">
+                    <i class="fa-solid fa-plus me-2"></i> Add Captain
+                </a>
+            }
+        </div>
+
+        <div class="row g-4">
+
+            @foreach (var d in Model)
+            {
+                <div class="col-md-4">
+                    <div class="card-box text-center h-100">
+
+                        <img src="@ResolveImage(d.ImageUrl)"
+                             class="rounded-circle mb-3"
+                             style="width:120px;height:120px;object-fit:cover;"
+                             alt="@(string.IsNullOrWhiteSpace(d.FullName) ? "Local Captain" : d.FullName)" />
+
+                        <div class="d-flex justify-content-center gap-2 mb-2">
+                            @if (d.IsVerified == true)
+                            {
+                                <span class="badge bg-success">
+                                    <i class="fa-solid fa-circle-check me-1"></i> Verified
+                                </span>
+                            }
+                        </div>
+
+                        <h5 class="fw-bold">@(string.IsNullOrWhiteSpace(d.FullName) ? "Local Captain" : d.FullName)</h5>
+                        <p class="text-warning small mb-2">@(string.IsNullOrWhiteSpace(d.Location) ? "Jordan" : d.Location)</p>
+
+                        <p class="text-muted small">
+                            @(string.IsNullOrWhiteSpace(d.Bio) ? "No bio available." : d.Bio)
+                        </p>
+
+                        <div class="text-warning fw-semibold mb-2">
+                            @Stars(d.Rating) <span class="ms-1">@((d.Rating ?? 0).ToString("0.0"))</span>
+                        </div>
+
+                        <div class="fw-semibold mb-2">
+                            <i class="fa-solid fa-tag me-1 text-warning"></i>
+                            From @((d.StartingTripPrice ?? 0).ToString("0.00")) JOD / trip
+                        </div>
+
+                        <p class="text-muted small mb-3">
+                            <i class="fa-solid fa-language me-1"></i> @(string.IsNullOrWhiteSpace(d.Languages) ? "English" : d.Languages)
+                            @if (!string.IsNullOrWhiteSpace(d.CarType))
+                            {
+                                <span class="ms-3"><i class="fa-solid fa-car me-1"></i>@d.CarType</span>
+                            }
+                        </p>
+
+                        <div class="d-flex justify-content-center gap-3">
+                            <a asp-action="Details" asp-route-id="@d.DriverId" class="btn btn-outline-secondary rounded-pill px-4">
+                                <i class="fa-solid fa-circle-info me-2"></i> Details
+                            </a>
+
+                            <!-- Book: يوديك لصفحة Create في BookingRequests لاحقاً -->
+                            <a href="@Url.Action("Create", "BookingRequests", new { driverId = d.DriverId })"
+                               class="btn btn-warning rounded-pill px-4 shadow">
+                                <i class="fa-solid fa-calendar-check me-2"></i> Book
+                            </a>
+                        </div>
+
+                        <!-- CRUD icons صغيرة -->
+                        <div class="mt-3 d-flex justify-content-center gap-3">
+                            <a asp-action="Edit" asp-route-id="@d.DriverId" class="text-dark" title="Edit">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@d.DriverId" class="text-danger" title="Delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</section>
+
+<section class="local-benefits-section">
+    <div class="container">
+
+        <h2 class="text-center fw-bold text-white mb-5">
+            Why Book a Local Captain?
+        </h2>
+
+        <div class="row text-center g-4">
+
+            <div class="col-md-4">
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h5 class="fw-bold text-white">Safe & Verified</h5>
+                    <p class="text-light small">
+                        All drivers are vetted, licensed, and reviewed by previous travelers.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <h5 class="fw-bold text-white">Hidden Spots</h5>
+                    <p class="text-light small">
+                        Access places tour buses can’t reach, guided by local knowledge.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+                    <h5 class="fw-bold text-white">Door to Door</h5>
+                    <p class="text-light small">
+                        Seamless pickup from Queen Alia Airport to your hotel or desert camp.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="text-center mt-5 fade-up fade-delay-3">
+            <a href="@Url.Action("Index", "LocalCaptains")"
+               class="btn btn-warning btn-lg px-5 rounded-pill shadow">
+                Book Your Local Captain
+            </a>
+        </div>
+    </div>
+</section>

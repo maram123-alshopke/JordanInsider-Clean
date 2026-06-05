@@ -1,0 +1,49 @@
+﻿@model JordanInsider.Models.Destination
+@{
+    ViewData["Title"] = "Destination Details";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold mb-0">@Model.Name</h2>
+
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.DestinationId" class="btn btn-warning">
+                <i class="fa-solid fa-pen-to-square me-2"></i> Edit
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <img class="img-fluid rounded"
+                     src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? Url.Content("~/img/placeholder.jpg") : Model.ImageUrl)"
+                     alt="@Model.Name" />
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card p-4 shadow-sm">
+                <div class="mb-2">
+                    <span class="badge bg-warning text-dark">@Model.Category</span>
+                    <span class="ms-2 text-muted">★ @Model.Rating</span>
+                </div>
+
+                <p class="text-muted">@Model.Description</p>
+
+                <div class="text-muted small">
+                    <i class="fa-regular fa-calendar me-1"></i>
+                    Created: @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                </div>
+
+                <div class="mt-3">
+                    <a asp-action="Delete" asp-route-id="@Model.DestinationId" class="btn btn-outline-danger">
+                        <i class="fa-solid fa-trash me-2"></i> Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

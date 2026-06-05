@@ -1,0 +1,453 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model List<JordanInsider.Models.Destination>
+@{
+    ViewData["Title"] = "Destinations";
+    var comments = (ViewBag.Comments as IEnumerable<JordanInsider.Models.Comment>) ?? Enumerable.Empty<JordanInsider.Models.Comment>();
+    var email = (Context.Session.GetString("UserEmail") ?? "").ToLower();
+
+    string ResolveImage(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return Url.Content("~/img/placeholder.jpg");
+
+        url = url.Trim();
+
+        if (url.StartsWith("http://") || url.StartsWith("https://"))
+            return url;
+
+        if (url.StartsWith("~/"))
+            return Url.Content(url);
+
+        if (url.StartsWith("/"))
+            return Url.Content("~" + url);
+
+        if (url.StartsWith("img/") || url.StartsWith("images/"))
+            return Url.Content("~/" + url);
+
+        return Url.Content("~/img/" + url);
+    }
+
+    string NormalizeCategory(string? category)
+    {
+        if (string.IsNullOrWhiteSpace(category))
+            return "all";
+
+        category = category.Trim().ToLower();
+
+        if (category.Contains("hist"))
+            return "history";
+
+        if (category.Contains("nat"))
+            return "nature";
+
+        if (category.Contains("relax"))
+            return "relax";
+
+        return category;
+    }
+}
+<style>
+    .destinations-page {
+        background: #f8fafc;
+        min-height: 100vh;
+    }
+
+    .destination-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .destination-card {
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+    }
+
+    .destination-image {
+        width: 100%;
+        height: 210px;
+        object-fit: cover;
+        background: #e5e7eb;
+    }
+
+    .destination-body {
+        padding: 18px;
+    }
+
+    .destination-description {
+        min-height: 72px;
+    }
+
+    .comment-box {
+        border-top: 1px solid #e5e7eb;
+        margin-top: 16px;
+        padding-top: 16px;
+    }
+
+    .comment-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 12px;
+        background: #fff;
+    }
+
+    .comment-image {
+        width: 100%;
+        height: 130px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+
+    .destination-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid #e5e7eb;
+        padding: 14px 18px;
+    }
+
+    .filter-btn {
+        min-width: 104px;
+    }
+</style>
+
+<section class="destinations-page">
+    @* <div class="container py-5">
+        <div class="text-center mb-4">
+            <h1 class="fw-bold mb-2">Iconic Destinations📸</h1>
+            <p class="text-muted mb-0">
+                Explore Jordan through trusted traveler experiences and AI-moderated comments.
+            </p>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="@Url.Action("Index", "TrustedRanking")"
+               class="btn btn-warning btn-lg">
+               Ranking of Places based on AI,Review
+            </a>
+         </div>
+
+        <div>
+            @if (email == "admin@jordan.com")
+            {
+                <a asp-action="Create" class="btn btn-warning rounded-pill px-4 fw-semibold">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Add Destination
+                </a>
+            }
+        </div>
+
+ *@
+    <div class="container py-5">
+        <div class="text-center mb-4">
+            <h1 class="fw-bold mb-2">Iconic Destinations📸</h1>
+            <p class="text-muted mb-0">
+                Explore Jordan through trusted traveler experiences and AI-moderated comments.
+            </p>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="@Url.Action("Index", "TrustedRanking")"
+               class="btn btn-warning btn-lg">
+                Ranking of Places based on AI,Review
+            </a>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="@Url.Action("Index", "GroupTravel")"
+               class="btn btn-warning btn-lg">
+                <i class="bi bi-people-fill me-2"></i>
+                Group Travel
+            </a>
+        </div>
+        <div>
+            
+
+            @if (email == "admin@jordan.com")
+            {
+                <a asp-action="Create" class="btn btn-warning rounded-pill px-4">
+                    <i class="bi bi-plus-lg me-1"></i> Add Destination
+                </a>
+            }
+
+        </div>
+
+        <div class="destination-toolbar mb-5">
+            <button type="button" class="btn btn-warning rounded-pill px-4 filter-btn active" data-filter="all">All🌏 </button>
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4 filter-btn" data-filter="history">History📜</button>
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4 filter-btn" data-filter="nature">Nature🍃</button>
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4 filter-btn" data-filter="relax">Relax🌊</button>
+        </div>
+
+        @if (Model == null || Model.Count == 0)
+        {
+            <div class="text-center text-muted py-5">
+                <i class="fa-regular fa-face-frown fa-2x mb-2"></i>
+                <div>No destinations found.</div>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4" id="destinationsContainer">
+                @foreach (var destination in Model)
+                {
+                    var type = NormalizeCategory(destination.Category);
+                    var destinationComments = comments
+                    .Where(c => c.DestinationId == destination.DestinationId)
+                    .OrderByDescending(c => c.TrustScore)
+                    .ThenByDescending(c => c.CreatedAt)
+                    .ToList();
+
+                    <div class="col-md-6 col-xl-4 destination-item" data-type="@type">
+                        <article class="destination-card">
+                            <img class="destination-image"
+                                 src="@ResolveImage(destination.ImageUrl)"
+                                 alt="@destination.Name"
+                                 onerror="this.src='/img/placeholder.jpg'" />
+
+                            <div class="destination-body">
+                                <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                                    <span class="badge bg-warning text-dark">@destination.Category</span>
+                                    <span class="text-muted small">
+                                        <i class="fa-solid fa-star text-warning me-1"></i>
+                                        @destination.Rating.ToString("0.00")
+                                    </span>
+                                </div>
+
+                                <h5 class="fw-bold mb-2">@destination.Name</h5>
+                                <p class="text-muted small destination-description mb-0">
+                                    @destination.Description
+                                </p>
+
+                                <div class="comment-box">
+                                    <h6 class="fw-bold mb-3">Traveler Experiences</h6>
+
+                                    <div class="bg-light border rounded-3 p-3 mb-3">
+                                        <input type="text"
+                                               id="name-d-@destination.DestinationId"
+                                               class="form-control mb-2"
+                                               placeholder="Your name" />
+
+                                        <textarea id="text-d-@destination.DestinationId"
+                                          class="form-control mb-2"
+                                          rows="3"
+                                          maxlength="1200"
+                                          placeholder="Share a respectful experience..."></textarea>
+
+                                        <input type="text"
+                                               id="img-d-@destination.DestinationId"
+                                               class="form-control mb-2"
+                                               placeholder="Image URL (optional)" />
+
+                                        <label class="form-label small mb-1">Upload image from your computer</label>
+                                        <input type="file"
+                                               id="img-d-@destination.DestinationId"
+                                               class="form-control mb-2"
+                                               accept="image/png,image/jpeg,image/jpg,image/webp" />
+
+                                        <button type="button"
+                                                class="btn btn-warning w-100 fw-semibold"
+                                                onclick="addDestinationComment(@destination.DestinationId)">
+                                            Share Experience
+                                        </button>
+
+                                        <div id="message-d-@destination.DestinationId" class="small mt-2"></div>
+                                    </div>
+
+                                    @if (destinationComments.Count == 0)
+                                    {
+                                        <div class="text-muted small">No approved comments yet.</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="d-grid gap-2">
+                                            @foreach (var comment in destinationComments)
+                                            {
+                                                <div class="comment-card">
+                                                    @if (!string.IsNullOrWhiteSpace(comment.ImageUrl))
+                                                    {
+                                                        <img src="@ResolveImage(comment.ImageUrl)"
+                                                             class="comment-image"
+                                                             alt="Traveler uploaded experience"
+                                                             onerror="this.style.display='none'" />
+                                                    }
+
+                                                    <div class="d-flex justify-content-between align-items-center gap-2">
+                                                        <strong class="small">@comment.UserName</strong>
+                                                        @if (comment.IsUserVerified)
+                                                        {
+                                                            <span class="badge bg-success">Verified</span>
+                                                        }
+                                                    </div>
+
+                                                    <p class="text-muted small mt-2 mb-2">@comment.Text</p>
+
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <span class="badge bg-light text-dark border">
+                                                            Trust @comment.TrustScore
+                                                        </span>
+
+                                                        <form asp-controller="Comments" asp-action="Report" method="post" class="m-0">
+                                                            <input type="hidden" name="id" value="@comment.Id" />
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                Report
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="destination-actions">
+                                <small class="text-muted">
+                                    <i class="fa-regular fa-calendar me-1"></i>
+                                    @destination.CreatedAt.ToString("yyyy-MM-dd")
+                                </small>
+
+                                <div class="d-flex gap-3">
+                                    <a asp-action="Details"
+                                       asp-route-id="@destination.DestinationId"
+                                       class="text-decoration-none text-dark"
+                                       title="Details">
+                                        <i class="fa-solid fa-circle-info"></i>
+                                    </a>
+
+                                    @if (email == "admin@jordan.com")
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@destination.DestinationId"
+                                           class="text-decoration-none text-dark"
+                                           title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@destination.DestinationId"
+                                           class="text-decoration-none text-danger"
+                                           title="Delete">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const destinationItems = document.querySelectorAll('.destination-item');
+
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('active', 'btn-warning');
+                    btn.classList.add('btn-outline-secondary');
+                });
+
+                this.classList.add('active', 'btn-warning');
+                this.classList.remove('btn-outline-secondary');
+
+                const filterValue = this.getAttribute('data-filter');
+
+                destinationItems.forEach(item => {
+                    const shouldShow = filterValue === 'all' || item.getAttribute('data-type') === filterValue;
+                    item.classList.toggle('d-none', !shouldShow);
+                });
+            });
+        });
+    });
+
+    async function addDestinationComment(destinationId) {
+        const nameInput = document.getElementById(`name-d-${destinationId}`);
+        const textInput = document.getElementById(`text-d-${destinationId}`);
+        const imageInput = document.getElementById(`img-d-${destinationId}`);
+        const messageBox = document.getElementById(`message-d-${destinationId}`);
+
+        const name = nameInput.value.trim();
+        const text = textInput.value.trim();
+        const image = imageInput.value.trim();
+
+        messageBox.className = 'small mt-2';
+        messageBox.textContent = '';
+
+        if (!name || !text) {
+            messageBox.classList.add('text-danger');
+            messageBox.textContent = 'Please enter your name and experience.';
+            return;
+        }
+            const formData = new FormData();
+    formData.append('destinationId', destinationId);
+    formData.append('userName', name);
+    formData.append('text', text);
+
+    if (image) {
+        formData.append('imageFile', image);
+    }
+
+    const response = await fetch('/Comments/Add', {
+        method: 'POST',
+        body: formData
+    });
+
+        try {
+            const response = await fetch('/Comments/Add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body:
+                    `destinationId=${destinationId}` +
+                    `&userName=${encodeURIComponent(name)}` +
+                    `&text=${encodeURIComponent(text)}` +
+                    `&imageUrl=${encodeURIComponent(image)}`
+            });
+
+            const responseText = await response.text();
+
+            if (!response.ok) {
+                messageBox.classList.add('text-danger');
+                messageBox.textContent = responseText || 'Could not add comment.';
+                return;
+            }
+
+            let result = {};
+
+            try {
+                result = JSON.parse(responseText);
+            } catch {
+                result = { status: 'Approved', reason: 'Comment added.' };
+            }
+
+            if (result.status === 'Approved') {
+                messageBox.classList.add('text-success');
+                messageBox.textContent = `Approved. Trust score: ${result.trustScore ?? 0}.`;
+                window.setTimeout(() => location.reload(), 700);
+                return;
+            }
+
+            messageBox.classList.add('text-warning');
+            messageBox.textContent = `${result.status}: ${result.reason ?? 'Needs review.'}`;
+            textInput.value = '';
+            imageInput.value = '';
+        } catch (error) {
+            messageBox.classList.add('text-danger');
+            messageBox.textContent = 'Connection error: ' + error.message;
+        }
+    }
+</script>
